@@ -59,9 +59,18 @@ def run_features_cli() -> int:
     return 0
 
 
+def run_train_cli() -> int:
+    """``train`` stage: baselines on train, metrics on validation, runs logged (M-01)."""
+    from credit_risk.models.train import run_train_stage
+
+    print(f"wrote {run_train_stage()}")
+    return 0
+
+
 STAGES: dict[str, StageFn] = {name: _not_implemented(name) for name in STAGE_HELP}
 STAGES["data"] = run_data_cli
 STAGES["features"] = run_features_cli
+STAGES["train"] = run_train_cli
 
 
 def build_parser() -> argparse.ArgumentParser:

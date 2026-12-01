@@ -64,3 +64,11 @@ Changes to the frozen plan (`phase1/`, `phase2/`) are recorded here with the rea
 - **Done before the `prereg-v1` tag.** The roadmap lists P-01 as a dependency of D-06 because the splits are frozen at the tag. `split.py` only reads `configs/splits.yaml` (hash-recorded in `PREREGISTRATION.md`) and writes no model code, so nothing is decided before registration. Step 2.2 (first code in `src/credit_risk/models/`) still waits for the tag.
 - **Monitoring set** = issued 2016-01 to 2018-12, Individual applications, any term (data plan 5.5 says "all terms"). Its parquet has no `y`: the outcomes are not mature.
 - **Bug fixed before the tag:** `split_counts` counted a quarter only if it *started* inside a window, so 2007Q2 (June 2007 loans only: 24 loans, 3 bad) was missing from the train count in `PREREGISTRATION.md` (175,402 instead of 175,426). Quarters now count if they overlap the window. A test asserts the registered counts equal `results/split_summary.csv`.
+
+## 2026-11-30 · Step 2.3 · Reproduction setup
+
+- **Target verified in the paper** (arXiv 2401.16458v3, Table 12, "Quant. + Categ. var."): AUC 0.6575, XGBoost, the 119,101 Zenodo loans with a `desc`, 15.27% default, stratified shuffled 5-fold CV. Inputs per Table 1: revenue, dti_n, loan_amnt, fico_n, emp_length (incl. "NI"), purpose, home_ownership (OTHER/NONE/ANY merged), addr_state; one-hot.
+- **LightGBM defaults instead of the paper's tuned XGBoost:** the chosen GA-tuned hyperparameters are not published, and XGBoost is not a project dependency (no new dependency added). Roadmap M-02 allows either.
+- **Rows:** a `desc` that is missing or only whitespace counts as no description: 119,099 rows, two fewer than the paper (their exact rule is not stated). Bad rate 15.27%, as in the paper.
+- **`all_rows` run added** (not in the paper) to show how much the 2008-2014 description subset changes the AUC.
+- **Download robustness:** Zenodo stalled mid-file. `download()` now retries network errors (3 attempts, read timeout 300 s); a hash mismatch is never retried. The file was finally fetched with resumable `curl -C -` and verified by `download("zenodo")` (md5 match). `data/README.md` documents the manual route.

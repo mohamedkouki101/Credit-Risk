@@ -133,3 +133,39 @@ def test_repo_config_names_both_source_files() -> None:
     data = load_base_config().data
     assert data.kaggle.file == "accepted_2007_to_2018Q4.csv.gz"
     assert data.zenodo.file == "LC_loans_granting_model_dataset.csv"
+
+
+def test_download_retries_a_transient_network_error(tmp_path: Path) -> None:
+    import httpx
+
+    cfg = _data_cfg()
+    calls: list[Path] = []
+
+    def flaky(dest: Path) -> None:
+        calls.append(dest)
+        if len(calls) < 3:
+            dest.write_bytes(b"half")
+            raise httpx.ReadTimeout("stalled")
+        dest.write_bytes(PAYLOAD)
+
+    out = download("zenodo", cfg, tmp_path, fetch=flaky, retries=3)
+    assert out.read_bytes() == PAYLOAD
+    assert len(calls) == 3
+
+
+def test_download_gives_up_after_the_retries(tmp_path: Path) -> None:
+    import httpx
+
+    def always_fails(dest: Path) -> None:
+        raise httpx.ReadTimeout("stalled")
+
+    with pytest.raises(httpx.ReadTimeout):
+        download("zenodo", _data_cfg(), tmp_path, fetch=always_fails, retries=2)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_hash_mismatch_is_not_retried(tmp_path: Path) -> None:
+    calls: list[Path] = []
+    with pytest.raises(DataIntegrityError):
+        download("zenodo", _data_cfg(), tmp_path, fetch=_writer(b"wrong", calls), retries=3)
+    assert len(calls) == 1

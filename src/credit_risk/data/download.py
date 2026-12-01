@@ -70,7 +70,7 @@ def zenodo_url(src: ZenodoSource) -> str:
 def _fetch_zenodo(src: ZenodoSource) -> Fetcher:
     def fetch(dest: Path) -> None:  # pragma: no cover - network
         with (
-            httpx.stream("GET", zenodo_url(src), follow_redirects=True, timeout=60.0) as resp,
+            httpx.stream("GET", zenodo_url(src), follow_redirects=True, timeout=300.0) as resp,
             dest.open("wb") as f,
         ):
             resp.raise_for_status()
@@ -103,11 +103,14 @@ def download(
     cfg: DataConfig | None = None,
     dest_dir: Path | None = None,
     fetch: Fetcher | None = None,
+    retries: int = 3,
 ) -> Path:
     """Return the path of the verified raw file for ``source``, downloading it if needed.
 
     ``cfg`` and ``dest_dir`` default to ``configs/base.yaml`` and its ``paths.data_raw``.
-    ``fetch`` replaces the network call (used by tests).
+    ``fetch`` replaces the network call (used by tests). A network error (``httpx``
+    transport error or ``OSError``) is retried up to ``retries`` attempts in total, each
+    from scratch; a hash mismatch is never retried.
     Raises ``DataIntegrityError`` if the existing or downloaded file fails its hash check.
     """
     if cfg is None or dest_dir is None:
@@ -131,8 +134,18 @@ def download(
 
     dest_dir.mkdir(parents=True, exist_ok=True)
     part = target.with_name(f"{name}.part")
+    for attempt in range(1, retries + 1):
+        try:
+            fetch(part)
+            break
+        except (httpx.TransportError, OSError):
+            part.unlink(missing_ok=True)
+            if attempt == retries:
+                raise
+        except BaseException:
+            part.unlink(missing_ok=True)
+            raise
     try:
-        fetch(part)
         verify_file(part, algorithm, expected, size)
     except BaseException:
         part.unlink(missing_ok=True)

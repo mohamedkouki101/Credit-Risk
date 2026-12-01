@@ -26,6 +26,8 @@ By hand: `uv run kaggle datasets download wordsforthewise/lending-club -f accept
 
 Zenodo fallback: `download("zenodo")` streams `LC_loans_granting_model_dataset.csv` from record 11295916 and checks its md5. No account needed.
 
+Zenodo can be slow and stall. `download()` retries network errors 3 times; if it still fails, fetch it resumably by hand and let the pipeline verify it: `curl -L -C - -o data/raw/LC_loans_granting_model_dataset.csv "https://zenodo.org/records/11295916/files/LC_loans_granting_model_dataset.csv?download=1"` (on Windows, `curl.exe`). The next `download("zenodo")` checks the md5 and raises `DataIntegrityError` on a mismatch.
+
 `credit_risk.data.load.load_raw()` reads only the columns listed in `configs/features.yaml` (keys, feature sources, benchmark, fairness, outcome), each with an explicit dtype. Post-origination columns are never loaded.
 
 ## Never in the repo

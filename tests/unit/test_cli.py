@@ -23,7 +23,7 @@ EXPECTED_STAGES = (
 )
 
 
-IMPLEMENTED = {"data", "features"}
+IMPLEMENTED = {"data", "features", "train"}
 
 
 def test_cli_exposes_planned_stages() -> None:

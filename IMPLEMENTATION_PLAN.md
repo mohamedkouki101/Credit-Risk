@@ -84,7 +84,7 @@ The step-by-step build plan for Claude Code. It turns the approved Phase 2 plan 
   - Per feature: missing rate by target, train IV, IV per vintage; flag rule L6.
   - **Done when:** `research/feature_audit.md` has a keep/drop decision for every whitelist feature.
 
-- [ ] **1.5 ★ 👤 USER + Claude: Pre-registration** (P-01) — **must happen before any file in `src/credit_risk/models/` gets real code**
+- [x] **1.5 ★ 👤 USER + Claude: Pre-registration** (P-01) — **must happen before any file in `src/credit_risk/models/` gets real code**
   - Claude Code: copy PLAN §2 into `PREREGISTRATION.md`, fill split boundaries and vintage counts from 1.2. Write `scripts/check_prereg.py` (read-only git: asserts the `prereg-v1` tag's commit predates the first commit touching `src/credit_risk/models/`) and add it to CI.
   - Then **stop** and ask Kouki to commit `PREREGISTRATION.md`, run `git tag prereg-v1` and push the tag. Do not write model code until Kouki confirms.
   - **Done when:** Kouki confirms the tag exists; `uv run python scripts/check_prereg.py` passes.
@@ -107,11 +107,11 @@ The step-by-step build plan for Claude Code. It turns the approved Phase 2 plan 
   - `evaluation/metrics.py`: `auc, gini, ks, pr_auc, brier, log_loss, calibration_table, calibration_slope_intercept, delong_test, paired_bootstrap`.
   - **Done when:** T-10 (KS = `ks_2samp` = max(TPR−FPR)), T-11 (AUC invariances, Gini = 2·AUC−1) pass.
 
-- [ ] **2.2 ★ Naive and incumbent baselines** (M-01)
+- [x] **2.2 ★ Naive and incumbent baselines** (M-01)
   - M0 = constant train bad rate; M1 = `sub_grade` ordinal as a score. Log both with bootstrap CIs to `results/experiments.jsonl`.
   - **Done when:** M0 AUC == 0.5 test passes; both runs are in the log.
 
-- [ ] **2.3 Literature reproduction on Zenodo** (M-02, parallel, not a gate)
+- [x] **2.3 Literature reproduction on Zenodo** (M-02, parallel, not a gate)
   - Target AUC 0.6575 ± 0.01 (Sanz-Guerrero & Arroyo). Write `research/reproduction.md` either way.
 
 - [ ] **2.4 ★ Monotonic WOE binning** (M-03)
