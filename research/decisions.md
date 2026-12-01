@@ -72,3 +72,11 @@ Changes to the frozen plan (`phase1/`, `phase2/`) are recorded here with the rea
 - **Rows:** a `desc` that is missing or only whitespace counts as no description: 119,099 rows, two fewer than the paper (their exact rule is not stated). Bad rate 15.27%, as in the paper.
 - **`all_rows` run added** (not in the paper) to show how much the 2008-2014 description subset changes the AUC.
 - **Download robustness:** Zenodo stalled mid-file. `download()` now retries network errors (3 attempts, read timeout 300 s); a hash mismatch is never retried. The file was finally fetched with resumable `curl -C -` and verified by `download("zenodo")` (md5 match). `data/README.md` documents the manual route.
+
+## 2026-12-01 · Step 2.4 · Monotonic WOE binning
+
+- **Settings as pre-registered** (`configs/scorecard.yaml`): `monotonic_trend=auto_asc_desc` for numeric and ordinal features, `min_bin_size=0.05`, missing values as their own bin, selection by train IV in [0.02, 1.0], flag above 0.5. Categoricals are ordered by bad rate; `purpose` levels under 1% of train are grouped (`cat_cutoff=0.01`, data plan 5.2).
+- **Fit on train only** (2007-06 to 2013-12, T-03). Validation IV is computed with the frozen train bins and reported, never used for selection.
+- **WOE sign:** OptBinning's `ln(goods share / bads share)`, so higher WOE = safer. The WOE transform uses `metric_missing="empirical"`, because OptBinning's default maps missing values to WOE 0 instead of the missing bin's own WOE.
+- **Gotcha found:** OptBinning merges pure bins, so a feature that perfectly separates the target collapses to one bin with IV 0 and would be dropped as noise instead of flagged. The D-05 audit's smoothed IV already covers that case; documented in `models/scorecard.py`.
+- **Observation (not acted on):** `verification_status` has train IV 0.001 but validation IV 0.022, so it is not selected; selection uses train only, as registered.

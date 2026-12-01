@@ -8,14 +8,14 @@ A bank-style credit risk model on Lending Club data: a WOE logistic scorecard (c
 
 ## Progress
 
-**Current step:** 2.4 Monotonic WOE binning
-**Next up:** 2.5 Logistic regression on WOE
+**Current step:** 2.5 Logistic regression on WOE
+**Next up:** 2.6 PDO scaling
 
 | # | Phase | Status | Steps done | Exit criterion |
 |---|---|---|---|---|
 | 0 | Environment and gates | ✅ Done | 5 / 5 | Env locked, data licence decided, tests pass locally |
 | 1 | Data | ✅ Done | 7 / 7 | Clean data, leakage tests, splits frozen, `prereg-v1` tagged |
-| 2 | Baselines and champion scorecard | 🔵 In progress | 3 / 6 | Scorecard with PDO points, hand-checked example |
+| 2 | Baselines and champion scorecard | 🔵 In progress | 4 / 6 | Scorecard with PDO points, hand-checked example |
 | 3 | Challenger, calibration, imbalance | ⬜ Not started | 0 / 5 | Calibrated LightGBM, imbalance method chosen by rule |
 | 4 | Out-of-time evaluation | ⬜ Not started | 0 / 3 | OOT metrics with CIs, business view, stability |
 | 5 | Explainability | ⬜ Not started | 0 / 5 | SHAP + reason codes, fidelity and stability tested |
@@ -27,7 +27,7 @@ A bank-style credit risk model on Lending Club data: a WOE logistic scorecard (c
 
 Legend: ⬜ Not started · 🔵 In progress · ✅ Done · 🔴 Blocked · ⏸ Parked
 
-Overall: **15 / 49 steps** · Full checklist in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
+Overall: **16 / 49 steps** · Full checklist in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 
 
 
@@ -62,6 +62,7 @@ Filled in automatically from `results/*.csv` once the out-of-time run is done (s
 | 2026-11-29 | 1.5 (P-01) | Kouki tagged `prereg-v1` at `ef7b3d4` and pushed it; `scripts/check_prereg.py` → OK. Phase 1 complete |
 | 2026-11-29 | 2.2 (M-01) | First code in `src/credit_risk/models/` (after the tag): `baselines.py` (M0 naive, M1 LC `sub_grade` ordinal 1–35 with per-grade train PD), `evaluation/evaluate.py::metric_set`, `provenance.py` (git SHA, config/data hashes); `python -m credit_risk train` logs both runs to `results/experiments.jsonl` and writes `results/baselines_validation.csv`. Validation: M0 AUC 0.500 exactly, Brier 0.1185; M1 AUC 0.660 (95% CI 0.656–0.663), KS 0.236. The log holds two identical pairs (rerun after a CSV-format fix) |
 | 2026-11-30 | 2.3 (M-02) | `models/reproduction.py` reproduces Sanz-Guerrero & Arroyo Table 12 on the Zenodo extract (paper 0.6575): same 8 inputs and one-hot encoding, stratified 5-fold CV, default LightGBM → mean fold AUC 0.6537 on 119,099 described loans (gap −0.0038, **reproduced** within ±0.01); all 1,347,681 rows give 0.6711 (not in the paper). `research/reproduction.md` generated from `results/reproduction.csv`; `download()` now retries stalled downloads |
+| 2026-12-01 | 2.4 (M-03) | `models/scorecard.py::fit_binning` (OptBinning, monotone trend, min bin 5%, missing bin, IV selection 0.02 to 1.0) fitted on train only; T-03 and T-07 pass. 10 of 20 features selected, none flagged (fico_mid IV 0.145, highest); tables in `reports/binning/` |
 
 ## Repo map
 

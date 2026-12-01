@@ -114,7 +114,7 @@ The step-by-step build plan for Claude Code. It turns the approved Phase 2 plan 
 - [x] **2.3 Literature reproduction on Zenodo** (M-02, parallel, not a gate)
   - Target AUC 0.6575 ± 0.01 (Sanz-Guerrero & Arroyo). Write `research/reproduction.md` either way.
 
-- [ ] **2.4 ★ Monotonic WOE binning** (M-03)
+- [x] **2.4 ★ Monotonic WOE binning** (M-03)
   - `models/scorecard.py::fit_binning()` with `monotonic_trend="auto_asc_desc"`, `min_bin_size=0.05`, missing as a special bin, IV selection [0.02, 1]. Export `reports/binning/*.csv`. Flag IV > 0.5 for a leakage check.
   - **Done when:** T-03 (fit on train only) and T-07 (monotone WOE) pass.
 

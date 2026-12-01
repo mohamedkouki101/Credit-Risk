@@ -1,0 +1,18 @@
+bin,count,n_good,n_bad,event_rate,woe,iv
+"<ArrowStringArray>
+['major_purchase', 'car', 'credit_card']
+Length: 3, dtype: str",47105,42190,4915,0.10434136503555885,0.21585039863473,0.01153539221064641
+"<ArrowStringArray>
+['home_improvement', 'wedding']
+Length: 2, dtype: str",11953,10611,1342,0.11227306952229565,0.13368908643957567,0.0011582093216513385
+"<ArrowStringArray>
+['debt_consolidation']
+Length: 1, dtype: str",95984,83559,12425,0.12944865810968495,-0.0281986767168656,0.0004396772765717864
+"<ArrowStringArray>
+['medical', 'other', 'small_business']
+Length: 3, dtype: str",16034,13222,2812,0.17537732318822502,-0.3860549389394199,0.015691534573100793
+"<ArrowStringArray>
+['moving', 'vacation', 'house', 'educational', 'renewable_energy']
+Length: 5, dtype: str",4350,3687,663,0.15241379310344827,-0.2182476658541055,0.0012804761572538816
+Special,0,0,0,0.0,0.0,0.0
+Missing,0,0,0,0.0,0.0,0.0

@@ -1,0 +1,12 @@
+bin,count,n_good,n_bad,event_rate,woe,iv
+"<ArrowStringArray>
+['Source Verified']
+Length: 1, dtype: str",37991,33318,4673,0.12300281645652918,0.03025545386684847,0.00019601017688225474
+"<ArrowStringArray>
+['Not Verified']
+Length: 1, dtype: str",74824,65541,9283,0.12406447129263339,0.020450056691882157,0.00017701687369831164
+"<ArrowStringArray>
+['Verified']
+Length: 1, dtype: str",62611,54410,8201,0.1309833735286132,-0.04174921145882804,0.000631856158092242
+Special,0,0,0,0.0,0.0,0.0
+Missing,0,0,0,0.0,0.0,0.0
